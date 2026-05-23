@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kid's Computer Quiz!</title>
+    <style>
+        /* Kid-Friendly Styles */
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', sans-serif;
+            background-color: #87CEEB; /* Sky blue background */
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #FF69B4;
+            font-size: 40px;
+            text-shadow: 2px 2px #FFF;
+        }
+        p.instructions {
+            text-align: center;
+            font-size: 20px;
+            color: #333;
+            font-weight: bold;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: scale(1.05);
+        }
+        /* The "Image" area with bright colors */
+        .emoji-pic {
+            font-size: 60px;
+            width: 100px;
+            height: 100px;
+            line-height: 100px;
+            margin: 0 auto 10px auto;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .device-name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #555;
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        button {
+            flex: 1;
+            padding: 10px 5px;
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            transition: all 0.1s;
+        }
+        button:active {
+            box-shadow: 0 0 0 rgba(0,0,0,0.2);
+            transform: translateY(4px);
+        }
+        .btn-input { background-color: #FF69B4; } /* Pink */
+        .btn-output { background-color: #00CED1; } /* Blue */
+        
+        /* What happens when you click */
+        .correct {
+            background-color: #32CD32 !important; /* Turns Green */
+            box-shadow: 0 4px 0 #228B22 !important;
+        }
+        .wrong {
+            background-color: #FF4500 !important; /* Turns Red-Orange */
+            animation: shake 0.5s;
+        }
+        .message {
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: bold;
+            height: 20px;
+        }
+        .msg-yes { color: #32CD32; }
+        .msg-no { color: #FF4500; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🖥️ Computer Quiz! 🖥️</h1>
+    <p class="instructions">Does it talk TO the computer (Input) or does the computer talk BACK (Output)?</p>
+
+    <div class="grid-container" id="quiz-grid">
+        <!-- Cards will be generated here by JavaScript -->
+    </div>
+
+    <script>
+        // List of devices, their emojis, and the correct answer
+        const devices = [
+            // INPUT DEVICES (We talk to the computer)
+            {name: "Keyboard", emoji: "⌨️", type: "input"},
+            {name: "Mouse", emoji: "🖱️", type: "input"},
+            {name: "Microphone", emoji: "🎤", type: "input"},
+            {name: "Scanner", emoji: "📡", type: "input"},
+            {name: "Webcam", emoji: "📷", type: "input"},
+            {name: "Joystick", emoji: "🕹️", type: "input"},
+            {name: "Touchpad", emoji: "☝️", type: "input"},
+            {name: "Barcode Scanner", emoji: "📊", type: "input"},
+            {name: "Drawing Tablet", emoji: "🖊️", type: "input"},
+            {name: "Gamepad", emoji: "🎮", type: "input"},
+            {name: "Touch Screen", emoji: "👆", type: "input"},
+            {name: "Digital Camera", emoji: "📸", type: "input"},
+            {name: "Mouse #2", emoji: "🔘", type: "input"},
+            {name: "Keyboard #2", emoji: "🔲", type: "input"},
+            {name: "VR Controller", emoji: "🥽", type: "input"},
+            
+            // OUTPUT DEVICES (Computer talks to us)
+            {name: "Monitor", emoji: "🖥️", type: "output"},
+            {name: "Printer", emoji: "🖨️", type: "output"},
+            {name: "Speakers", emoji: "🔊", type: "output"},
+            {name: "Headphones", emoji: "🎧", type: "output"},
+            {name: "Projector", emoji: "📽️", type: "output"},
+            {name: "3D Printer", emoji: "🧊", type: "output"},
+            {name: "VR Screen", emoji: "👓", type: "output"},
+            {name: "Lamp Light", emoji: "💡", type: "output"},
+            {name: "Beeping Buzzer", emoji: "🔔", type: "output"},
+            {name: "Headphones #2", emoji: "🎼", type: "output"}
+        ];
+
+        // Bright, happy background colors for the cards
+        const colors = [
+            "#FFB6C1", "#FFC0CB", "#FFDAB9", "#FFFACD", "#E0FFFF", 
+            "#F0FFF0", "#F0F8FF", "#E6E6FA", "#FFF0F5", "#F5DEB3", 
+            "#FFE4E1", "#D8BFD8", "#B0E0E6", "#ADD8E6", "#98FB98", 
+            "#90EE90", "#FFD700", "#FFA07A", "#FA8072", "#20B2AA", 
+            "#7FFFD4", "#66CDAA", "#9370DB", "#BA55D3", "#00FA9A"
+        ];
+
+        const grid = document.getElementById('quiz-grid');
+
+        // Function to create 100+ cards
+        function buildQuiz() {
+            let cardCount = 0;
+            // Loop until we have over 100 cards
+            while (cardCount < 105) {
+                // Loop through our actual device list
+                for (let i = 0; i < devices.length; i++) {
+                    if (cardCount >= 105) break; // Stop at 105
+
+                    let device = devices[i];
+                    let randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+                    // Create the card HTML
+                    let card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    card.innerHTML = `
+                        <div class="emoji-pic" style="background-color: ${randomColor};">
+                            ${device.emoji}
+                        </div>
+                        <div class="device-name">${device.name}</div>
+                        <div class="buttons">
+                            <button class="btn-input" onclick="checkAnswer(this, 'input', '${device.type}')">Input</button>
+                            <button class="btn-output" onclick="checkAnswer(this, 'output', '${device.type}')">Output</button>
+                        </div>
+                        <div class="message" id="msg-${cardCount}"></div>
+                    `;
+                    
+                    grid.appendChild(card);
+                    cardCount++;
+                }
+            }
+        }
+
+        // Function to check if they clicked the right button
+        function checkAnswer(buttonClicked, guess, correctAnswer) {
+            let messageBox = buttonClicked.parentElement.nextElementSibling;
+            let bothButtons = buttonClicked.parentElement.getElementsByTagName('button');
+
+            if (guess === correctAnswer) {
+                // CORRECT
+                buttonClicked.classList.add('correct');
+                messageBox.textContent = "Yay! 🌟";
+                messageBox.className = "message msg-yes";
+                
+                // Disable buttons so they can't keep clicking
+                bothButtons[0].disabled = true;
+                bothButtons[1].disabled = true;
+            } else {
+                // WRONG
+                buttonClicked.classList.add('wrong');
+                messageBox.textContent = "Oops! ❌";
+                messageBox.className = "message msg-no";
+                
+                // Remove red color after 1 second so they can try again
+                setTimeout(() => {
+                    buttonClicked.classList.remove('wrong');
+                    messageBox.textContent = "";
+                }, 1000);
+            }
+        }
+
+        // Start the game when the page loads
+        buildQuiz();
+    </script>
+</body>
+</html>
